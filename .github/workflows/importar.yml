@@ -1,0 +1,35 @@
+name: importar
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL do pacote
+        required: true
+      sha256:
+        description: SHA-256 esperado
+        required: true
+      mensagem:
+        description: mensagem do commit
+        required: true
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar, conferir e commitar
+        env:
+          URL: ${{ inputs.url }}
+          SHA: ${{ inputs.sha256 }}
+          MSG: ${{ inputs.mensagem }}
+        run: |
+          curl -sSL -o /tmp/p.tar.gz "$URL"
+          echo "$SHA  /tmp/p.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/p.tar.gz -C .
+          git config user.name "danieltriade"
+          git config user.email "346521101+danieltriade@users.noreply.github.com"
+          git add -A -- . ':!.github'
+          git status --short
+          git commit -m "$MSG" || echo "nada a commitar"
+          git push
