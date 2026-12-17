@@ -1,0 +1,211 @@
+{
+  "url": "http://127.0.0.1:8090/",
+  "extra": "relay=1&atraso=75&variacao=20&perda=5",
+  "quando": "2026-12-17T20:02:23.325Z",
+  "casos": [
+    {
+      "nome": "anfitrião abriu sala",
+      "ok": true,
+      "sala": "4449",
+      "sinal": "127.0.0.1"
+    },
+    {
+      "nome": "convidado conectou e os dois se veem",
+      "ok": true,
+      "ms": 3398,
+      "tipoA": "retransmitida (servidor de salas)",
+      "tipoB": "retransmitida (servidor de salas)",
+      "slotB": 1
+    },
+    {
+      "nome": "convidado empurra a caixa (anfitrião vê)",
+      "ok": true,
+      "antes": [
+        -5.500000476837158,
+        0.29993119835853577,
+        -6.000011920928955
+      ],
+      "depois": [
+        -5.35695743560791,
+        0.29951849579811096,
+        -0.4367702007293701
+      ],
+      "noConvidado": [
+        -5.357421875,
+        0.298828125,
+        -0.435546875
+      ],
+      "diferenca": 0.001
+    },
+    {
+      "nome": "segurando sozinho vira dono do objeto",
+      "ok": true,
+      "donoNoConvidado": 2,
+      "donoNoAnfitriao": 1
+    },
+    {
+      "nome": "abajur segue o convidado e o anfitrião acompanha",
+      "ok": true,
+      "amostras": [
+        {
+          "maoObjB": 0.86,
+          "BxA": 0.13
+        },
+        {
+          "maoObjB": 0.96,
+          "BxA": 0
+        },
+        {
+          "maoObjB": 1.07,
+          "BxA": 0.17
+        },
+        {
+          "maoObjB": 1.06,
+          "BxA": 0.32
+        },
+        {
+          "maoObjB": 1.24,
+          "BxA": 0
+        },
+        {
+          "maoObjB": 1.02,
+          "BxA": 0.65
+        },
+        {
+          "maoObjB": 1,
+          "BxA": 0.58
+        },
+        {
+          "maoObjB": 1.16,
+          "BxA": 0.22
+        },
+        {
+          "maoObjB": 1.12,
+          "BxA": 0.24
+        },
+        {
+          "maoObjB": 1.05,
+          "BxA": 0.25
+        },
+        {
+          "maoObjB": 1.22,
+          "BxA": 0.25
+        },
+        {
+          "maoObjB": 1.16,
+          "BxA": 0.25
+        }
+      ],
+      "final": 0.037
+    },
+    {
+      "nome": "soltou: volta para o anfitrião",
+      "ok": true,
+      "quebrado": false,
+      "p": [
+        -4.126537322998047,
+        0.8115329742431641,
+        -6.714603424072266
+      ]
+    },
+    {
+      "nome": "um sozinho só levanta uma ponta do sofá",
+      "ok": true,
+      "yCentro": 0.79,
+      "yPontaOposta": 0.04,
+      "dono": 1
+    },
+    {
+      "nome": "os dois juntos levantam o sofá (anfitrião simula)",
+      "ok": true,
+      "y0": 0.3999169170856476,
+      "yAnfitriao": 0.8658168315887451,
+      "yConvidado": 0.865234375,
+      "dono": 0
+    },
+    {
+      "nome": "carregam o sofá juntos andando",
+      "ok": true,
+      "z0": -3.8609137535095215,
+      "z1": -0.6768500804901123,
+      "y": 0.8915452361106873
+    },
+    {
+      "nome": "pontuação: 3 na marca encerra a prova nos dois",
+      "ok": true,
+      "anfitriao": [
+        1,
+        3
+      ],
+      "convidado": [
+        1,
+        3
+      ],
+      "abajurQuebrado": false,
+      "pos": [
+        [
+          -1.5,
+          0.7,
+          5
+        ],
+        [
+          1.5,
+          1.2,
+          5
+        ],
+        [
+          0,
+          1.1,
+          4.5
+        ]
+      ],
+      "jogadores": [
+        {
+          "slot": 0,
+          "nome": "Ana",
+          "p": [
+            -1.7997123003005981,
+            0.8195264339447021,
+            -0.520044207572937
+          ],
+          "segurando": false
+        },
+        {
+          "slot": 1,
+          "nome": "Beto",
+          "p": [
+            -4.599609375,
+            0.8203125,
+            -0.51953125
+          ],
+          "segurando": false
+        }
+      ]
+    },
+    {
+      "nome": "banda abaixo de 150 kbit/s por jogador",
+      "ok": true,
+      "anfitriaoEnvia": 17.3,
+      "convidadoEnvia": 6.9,
+      "ping": 167,
+      "perdaChegandoNoConvidado": 10.5,
+      "fpsA": 6,
+      "fpsB": 6,
+      "fisicaMsA": 0.16
+    },
+    {
+      "nome": "anfitrião saiu: convidado volta ao menu com aviso",
+      "ok": true,
+      "msg": "A conexão com o anfitrião caiu ou ele saiu da sala."
+    },
+    {
+      "nome": "sem erros de console",
+      "ok": true,
+      "A": [],
+      "B": []
+    }
+  ],
+  "f3_anfitriao": "PAINEL DE REDE (F3)\npapel      anfitrião (física aqui)\nsala       4449   sinalização: 127.0.0.1   TURN: nenhum\nfps        6   física 0.17 ms/passo\nobjetos    0 se mexendo\nestado     20/s   interpolação 100 ms\nSIMULADO   +75±20 ms, 5% perda (saída)\n\nBeto\n  conexão  retransmitida (servidor de salas)\n  ping     177 ms\n  banda    envia 17.3 / recebe 6.9 kbit/s\n  perda    3.2% (chegando)",
+  "f3_convidado": "PAINEL DE REDE (F3)\npapel      convidado (jogador 2)\nsala       4449   sinalização: 127.0.0.1   TURN: nenhum\nfps        6   física 0.15 ms/passo\nobjetos    5 se mexendo\nestado     20/s   interpolação 100 ms\nSIMULADO   +75±20 ms, 5% perda (saída)\n\nAna\n  conexão  retransmitida (servidor de salas)\n  ping     167 ms\n  banda    envia 6.9 / recebe 17.3 kbit/s\n  perda    10.5% (chegando)",
+  "bytesCarregados": 4937113
+}

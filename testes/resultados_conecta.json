@@ -1,77 +1,32 @@
 {
   "url": "http://127.0.0.1:8090/",
-  "quando": "2026-12-17T19:51:19.745Z",
+  "quando": "2026-12-17T20:03:41.827Z",
   "res": [
     {
       "tentativa": 1,
-      "sala": "LG9H",
-      "salaMs": 2698,
+      "sala": "4856",
+      "salaMs": 831,
       "sinal": "broker.hivemq.com",
       "ok": true,
-      "entrarMs": 5427,
+      "entrarMs": 7543,
       "tipo": "direta (mesma rede)"
     },
     {
       "tentativa": 2,
-      "sala": "M7SQ",
-      "salaMs": 964,
+      "sala": "T9P7",
+      "salaMs": 678,
       "sinal": "broker.hivemq.com",
       "ok": true,
-      "entrarMs": 3880,
+      "entrarMs": 3744,
       "tipo": "direta (mesma rede)"
     },
     {
       "tentativa": 3,
-      "sala": "FPC9",
-      "salaMs": 701,
+      "sala": "DRCS",
+      "salaMs": 636,
       "sinal": "broker.hivemq.com",
       "ok": true,
-      "entrarMs": 3769,
-      "tipo": "direta (mesma rede)"
-    },
-    {
-      "tentativa": 4,
-      "sala": "365R",
-      "salaMs": 1951,
-      "sinal": "broker.hivemq.com",
-      "ok": true,
-      "entrarMs": 5313,
-      "tipo": "direta (mesma rede)"
-    },
-    {
-      "tentativa": 5,
-      "sala": "2HZ7",
-      "salaMs": 649,
-      "sinal": "broker.hivemq.com",
-      "ok": true,
-      "entrarMs": 3791,
-      "tipo": "direta (mesma rede)"
-    },
-    {
-      "tentativa": 6,
-      "sala": "SGVQ",
-      "salaMs": 3892,
-      "sinal": "broker.hivemq.com",
-      "ok": true,
-      "entrarMs": 3708,
-      "tipo": "direta (mesma rede)"
-    },
-    {
-      "tentativa": 7,
-      "sala": "XD5C",
-      "salaMs": 4365,
-      "sinal": "broker.hivemq.com",
-      "ok": true,
-      "entrarMs": 7092,
-      "tipo": "direta (mesma rede)"
-    },
-    {
-      "tentativa": 8,
-      "sala": "DN9Z",
-      "salaMs": 3924,
-      "sinal": "broker.hivemq.com",
-      "ok": true,
-      "entrarMs": 3703,
+      "entrarMs": 7592,
       "tipo": "direta (mesma rede)"
     }
   ]

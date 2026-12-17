@@ -1,13 +1,13 @@
 // Orquestra a partida: anfitrião (física de verdade) ou convidado (manda entrada, recebe estado).
 import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
-import { Conexao, type RedeSimulada, type TipoConexao } from '../rede/conexao';
+import { Conexao, ConexaoRelay, STUN_PUBLICO, type ConfigIce, type RedeSimulada, type TipoConexao, type Transporte } from '../rede/conexao';
 import {
   T_ENTRADA, T_ESTADO, T_PING, T_PONG,
   codificaEntrada, codificaEstado, codificaPing, decodificaEntrada, decodificaEstado, lePing,
   type Entrada, type Estado, type EstadoJogador,
 } from '../rede/protocolo';
-import type { Sinal, MsgSinal } from '../rede/sinal';
+import { temRelay, type Sinal, type MsgSinal } from '../rede/sinal';
 import { criaTicker } from '../ticker';
 import type { Dados, V3 } from './dados';
 import { G_CENARIO, G_JOG, G_OBJ, Mundo, grupos, inversoLocal, type Obj, type Pose } from './mundo';
@@ -22,7 +22,8 @@ type Remoto = {
   slot: number;
   nome: string;
   idSinal: string;
-  con: Conexao;
+  con: Transporte;
+  desiste?: number;
   entrada: Entrada | null;
   corpo: RAPIER.RigidBody | null; // empurrador cinemático (só no anfitrião)
   vis: V3; // posição suavizada para desenhar
@@ -40,6 +41,7 @@ export type Painel = {
   papel: string;
   sala: string;
   sinal: string;
+  turn: string;
   linhas: { quem: string; tipo: TipoConexao; rtt: number; envio: number; recebe: number; perda: number }[];
   fps: number;
   passoMs: number;
@@ -62,7 +64,9 @@ export class Jogo {
   meuSlot = 0;
   nomes = new Map<number, string>();
   remotos = new Map<number, Remoto>(); // só no anfitrião
-  conAnfitriao: Conexao | null = null; // só no convidado
+  conAnfitriao: Transporte | null = null; // só no convidado
+  ice: ConfigIce = { servidores: STUN_PUBLICO, provedor: 'nenhum', soTurn: false };
+  forcarRelay = false; // teste: pula a conexão direta e usa o relay do servidor de salas
   cmd: Comandos = { frente: 0, lado: 0, correr: false, pular: false };
   camYaw = 0;
   camPitch = -0.25;
@@ -131,21 +135,43 @@ export class Jogo {
       this.sinal.aoReceber = async (m) => {
         if (m.t === 'oferta') {
           clearTimeout(t);
+          if (this.conAnfitriao) return; // oferta repetida
           this.meuSlot = m.slot as number;
-          const con = new Conexao(this.sim, false);
-          this.conAnfitriao = con;
-          tAbrir = window.setTimeout(() => {
-            if (!con.pronta) {
-              con.fecha();
-              reject(new Error('Achei a sala, mas a conexão direta não abriu em 15 s. Isso acontece em algumas redes (4G, Wi-Fi de empresa) e se resolve com o retransmissor (TURN), que ainda não está ligado neste protótipo.'));
-            }
-          }, 15000);
-          con.aoAbrir = () => {
+          const sinal = this.sinal;
+          const pronto = (c: Transporte) => {
             clearTimeout(tAbrir);
-            this.ligaConvidado(con);
+            this.ligaConvidado(c);
             this.inicia();
             resolve();
           };
+          // Relay de reserva pelo servidor de salas (só existe com o Worker, não com MQTT).
+          const vaiRelay = () => {
+            if (!temRelay(sinal)) return false;
+            const rel = new ConexaoRelay(this.sim, sinal, ID_ANFITRIAO, false);
+            this.conAnfitriao = rel;
+            rel.aoAbrir = () => pronto(rel);
+            rel.aoFechar = () => this.encerra('A conexão com o anfitrião caiu ou ele saiu da sala.');
+            sinal.enviar(ID_ANFITRIAO, { t: 'usarRelay' });
+            tAbrir = window.setTimeout(() => {
+              if (!rel.pronta) {
+                rel.fecha();
+                reject(new Error('Achei a sala, mas nem a conexão direta nem o retransmissor abriram. Tente de novo.'));
+              }
+            }, 10000);
+            return true;
+          };
+          if (this.forcarRelay && vaiRelay()) return;
+          const con = new Conexao(this.sim, false, this.ice);
+          this.conAnfitriao = con;
+          // Com o servidor de salas, espera 8 s pela conexão direta e cai para o relay.
+          tAbrir = window.setTimeout(() => {
+            if (con.pronta) return;
+            con.aoFechar = () => {};
+            con.fecha();
+            if (vaiRelay()) return;
+            reject(new Error('Achei a sala, mas a conexão direta não abriu em 15 s. Isso acontece em algumas redes (4G, Wi-Fi de empresa) e se resolve com o retransmissor, que ainda não está ligado neste link.'));
+          }, temRelay(sinal) ? 8000 : 15000);
+          con.aoAbrir = () => pronto(con);
           con.aoFechar = () => this.encerra('A conexão com o anfitrião caiu ou ele saiu da sala.');
           const resp = await con.respondeOferta(m.sdp as RTCSessionDescriptionInit);
           this.sinal.enviar(ID_ANFITRIAO, { t: 'resposta', sdp: resp });
@@ -196,39 +222,56 @@ export class Jogo {
         this.sinal.enviar(m.de, { t: 'recusado', motivo: 'A sala está cheia (4 jogadores).' });
         return;
       }
-      const con = new Conexao(this.sim, true);
+      const con = new Conexao(this.sim, true, this.ice);
       const r: Remoto = {
         slot, nome: String(m.nome ?? 'Convidado').slice(0, 16), idSinal: m.de, con, entrada: null, corpo: null,
         vis: [...this.d.jogador.spawn[slot]], yawVis: 0, ultSeq: -1, recebidos: 0, perdidos: 0, perdaPct: 0,
         janela: { r: 0, p: 0 }, ignorarObj: NADA, donoEstado: null,
       };
       this.remotos.set(slot, r);
-      const desiste = setTimeout(() => {
-        if (!con.pronta) {
-          con.fecha();
-          this.ev.aviso(`${r.nome} tentou entrar, mas a conexão direta não abriu (rede sem TURN).`);
-        }
-      }, 20000);
-      con.aoAbrir = () => {
-        clearTimeout(desiste);
-        this.criaEmpurrador(r);
-        this.nomes.set(slot, r.nome);
-        con.enviaCerto({ t: 'bemvindo', slot });
-        this.mandaJogadores();
-        this.ev.aviso(`${r.nome} entrou na sala.`);
-      };
-      con.aoFechar = () => this.saiRemoto(r);
-      con.aoRapido = (b) => this.rapidoAnfitriao(r, b);
-      con.aoCerto = (msg) => this.certoAnfitriao(r, msg);
+      this.ligaRemoto(r, con);
       const oferta = await con.criaOferta();
       this.sinal.enviar(m.de, { t: 'oferta', sdp: oferta, slot });
     } else if (m.t === 'resposta') {
       for (const r of this.remotos.values()) {
-        if (r.idSinal === m.de && r.con.pc.signalingState === 'have-local-offer') {
+        if (r.idSinal === m.de && r.con instanceof Conexao && r.con.pc.signalingState === 'have-local-offer') {
           await r.con.recebeResposta(m.sdp as RTCSessionDescriptionInit);
         }
       }
+    } else if (m.t === 'usarRelay') {
+      // o convidado não conseguiu a conexão direta: troca para o relay do servidor de salas
+      const sinal = this.sinal;
+      if (!temRelay(sinal)) return;
+      for (const r of this.remotos.values()) {
+        if (r.idSinal !== m.de || r.con.pronta) continue;
+        const velha = r.con;
+        velha.aoFechar = () => {};
+        velha.fecha();
+        this.ligaRemoto(r, new ConexaoRelay(this.sim, sinal, r.idSinal, true));
+      }
     }
+  }
+
+  private ligaRemoto(r: Remoto, con: Transporte) {
+    clearTimeout(r.desiste);
+    r.con = con;
+    r.desiste = window.setTimeout(() => {
+      if (!con.pronta) {
+        con.fecha();
+        this.ev.aviso(`${r.nome} tentou entrar, mas a conexão não abriu.`);
+      }
+    }, 20000);
+    con.aoAbrir = () => {
+      clearTimeout(r.desiste);
+      this.criaEmpurrador(r);
+      this.nomes.set(r.slot, r.nome);
+      con.enviaCerto({ t: 'bemvindo', slot: r.slot });
+      this.mandaJogadores();
+      this.ev.aviso(`${r.nome} entrou na sala.`);
+    };
+    con.aoFechar = () => this.saiRemoto(r);
+    con.aoRapido = (b) => this.rapidoAnfitriao(r, b);
+    con.aoCerto = (msg) => this.certoAnfitriao(r, msg);
   }
 
   private criaEmpurrador(r: Remoto) {
@@ -315,7 +358,7 @@ export class Jogo {
 
   // ---------------- convidado ----------------
 
-  private ligaConvidado(con: Conexao) {
+  private ligaConvidado(con: Transporte) {
     con.aoRapido = (b) => {
       const tipo = new DataView(b).getUint8(0);
       if (tipo === T_ESTADO) this.recebeEstado(decodificaEstado(b));
@@ -336,8 +379,8 @@ export class Jogo {
         }
       } else if (m.t === 'aviso') this.ev.aviso(m.txt as string);
     };
-    // o servidor de sinalização não é mais preciso para o convidado
-    this.sinal.sair();
+    // com conexão direta, a sinalização não é mais precisa; no relay, ela é o caminho
+    if (!(con instanceof ConexaoRelay)) this.sinal.sair();
   }
 
   private recebeEstado(e: Estado) {
@@ -817,6 +860,7 @@ export class Jogo {
       papel: this.papel === 'anfitriao' ? 'anfitrião (física aqui)' : `convidado (jogador ${this.meuSlot + 1})`,
       sala: this.sala,
       sinal: this.sinal.nome,
+      turn: this.ice.provedor + (this.ice.soTurn ? ' (forçado)' : ''),
       linhas,
       fps: this.fpsConta.fps,
       passoMs: this.passoMs,

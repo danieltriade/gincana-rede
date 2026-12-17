@@ -3,3 +3,5 @@ dist/
 testes/prints/
 *.log
 .env*
+.wrangler/
+.dev.vars

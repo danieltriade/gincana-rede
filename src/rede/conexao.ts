@@ -2,13 +2,57 @@
 // "rapido" (sem garantia, sem ordem: posições) e "certo" (confiável: eventos).
 // Também mede banda, ping e se a conexão é direta ou retransmitida (TURN).
 
-export type TipoConexao = 'procurando' | 'direta (mesma rede)' | 'direta (internet)' | 'retransmitida (TURN)' | 'desconhecida';
+import type { SinalRelay } from './sinal';
+
+export type TipoConexao =
+  | 'procurando'
+  | 'direta (mesma rede)'
+  | 'direta (internet)'
+  | 'retransmitida (TURN)'
+  | 'retransmitida (servidor de salas)'
+  | 'desconhecida';
+
+// O que o jogo precisa de uma conexão. Duas implementações: WebRTC (direta ou por TURN)
+// e o relay de reserva pelo servidor de salas.
+export interface Transporte {
+  readonly pronta: boolean;
+  tipo: TipoConexao;
+  rttMs: number;
+  kbpsEnvio: number;
+  kbpsRecebe: number;
+  aoAbrir: () => void;
+  aoFechar: () => void;
+  aoRapido: (b: ArrayBuffer) => void;
+  aoCerto: (m: Record<string, unknown>) => void;
+  enviaRapido(b: ArrayBuffer): void;
+  enviaCerto(m: Record<string, unknown>): void;
+  fecha(): void;
+}
 
 export type RedeSimulada = { atrasoMs: number; variacaoMs: number; perda: number };
 
-export function servidoresIce(): RTCIceServer[] {
-  // STUN públicos e gratuitos. O TURN (com senha temporária) entra quando o servidor de salas existir.
-  return [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+// STUN públicos e gratuitos. Com o servidor de salas, a lista vem de /ice, que pode
+// incluir TURN com senha temporária (Cloudflare ou Metered, conforme a configuração do Worker).
+export const STUN_PUBLICO: RTCIceServer[] = [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+
+export type ConfigIce = { servidores: RTCIceServer[]; provedor: string; soTurn: boolean };
+
+export async function obtemIce(base: string, soTurn: boolean): Promise<ConfigIce> {
+  if (base) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 4000);
+      const r = await fetch(base.replace(/\/$/, '') + '/ice', { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(t);
+      if (r.ok) {
+        const d = (await r.json()) as { provedor: string; iceServers: RTCIceServer[] };
+        return { servidores: d.iceServers, provedor: d.provedor, soTurn };
+      }
+    } catch {
+      /* segue com STUN */
+    }
+  }
+  return { servidores: STUN_PUBLICO, provedor: 'nenhum', soTurn };
 }
 
 function esperaCandidatos(pc: RTCPeerConnection, maxMs: number): Promise<void> {
@@ -24,7 +68,7 @@ function esperaCandidatos(pc: RTCPeerConnection, maxMs: number): Promise<void> {
   });
 }
 
-export class Conexao {
+export class Conexao implements Transporte {
   pc: RTCPeerConnection;
   rapido: RTCDataChannel | null = null;
   certo: RTCDataChannel | null = null;
@@ -43,8 +87,9 @@ export class Conexao {
   private fechado = false;
   private timerStats: number;
 
-  constructor(public sim: RedeSimulada, iniciador: boolean) {
-    this.pc = new RTCPeerConnection({ iceServers: servidoresIce() });
+  constructor(public sim: RedeSimulada, iniciador: boolean, ice: ConfigIce) {
+    // soTurn: teste que força a passagem pelo TURN (iceTransportPolicy 'relay')
+    this.pc = new RTCPeerConnection({ iceServers: ice.servidores, iceTransportPolicy: ice.soTurn ? 'relay' : 'all' });
     if (iniciador) {
       this.liga(this.pc.createDataChannel('rapido', { ordered: false, maxRetransmits: 0 }));
       this.liga(this.pc.createDataChannel('certo', { ordered: true }));
@@ -175,6 +220,90 @@ export class Conexao {
     } catch {
       /* já */
     }
+    this.aoFechar();
+  }
+}
+
+// Relay de reserva: as mesmas mensagens, pelo WebSocket da sala no servidor de salas.
+// É TCP (uma perda segura as seguintes), então tende a ter mais atraso que WebRTC/TURN.
+export class ConexaoRelay implements Transporte {
+  tipo: TipoConexao = 'retransmitida (servidor de salas)';
+  rttMs = 0;
+  kbpsEnvio = 0;
+  kbpsRecebe = 0;
+  bytesEnviados = 0;
+  bytesRecebidos = 0;
+  aoAbrir: () => void = () => {};
+  aoFechar: () => void = () => {};
+  aoRapido: (b: ArrayBuffer) => void = () => {};
+  aoCerto: (m: Record<string, unknown>) => void = () => {};
+  private aberto = false;
+  private fechado = false;
+  private ult = { e: 0, r: 0, t: performance.now() };
+  private timer: number;
+
+  // abreJa: o anfitrião já pode mandar; o convidado abre ao receber a primeira mensagem.
+  constructor(public sim: RedeSimulada, private sinal: SinalRelay, private par: string, abreJa: boolean) {
+    sinal.ouveRelay(par, {
+      bin: (b) => {
+        if (this.fechado) return;
+        this.bytesRecebidos += b.byteLength;
+        this.abre();
+        this.aoRapido(b);
+      },
+      texto: (m) => {
+        if (this.fechado) return;
+        this.bytesRecebidos += JSON.stringify(m).length;
+        this.abre();
+        this.aoCerto(m);
+      },
+      saiu: () => this.fecha(),
+    });
+    this.timer = window.setInterval(() => this.mede(), 1000);
+    if (abreJa) queueMicrotask(() => this.abre());
+  }
+
+  private abre() {
+    if (this.aberto || this.fechado) return;
+    this.aberto = true;
+    this.aoAbrir();
+  }
+
+  get pronta() {
+    return this.aberto && !this.fechado;
+  }
+
+  enviaRapido(b: ArrayBuffer) {
+    if (!this.pronta) return;
+    if (this.sim.perda > 0 && Math.random() < this.sim.perda) return;
+    this.bytesEnviados += b.byteLength;
+    const atraso = this.sim.atrasoMs + Math.random() * this.sim.variacaoMs;
+    if (atraso <= 0) this.sinal.enviarBin(this.par, b);
+    else setTimeout(() => !this.fechado && this.sinal.enviarBin(this.par, b), atraso);
+  }
+
+  enviaCerto(m: Record<string, unknown>) {
+    if (this.fechado) return;
+    const s = JSON.stringify(m);
+    this.bytesEnviados += s.length;
+    const atraso = this.sim.atrasoMs;
+    if (atraso <= 0) this.sinal.enviar(this.par, { t: 'relay', m });
+    else setTimeout(() => !this.fechado && this.sinal.enviar(this.par, { t: 'relay', m }), atraso);
+  }
+
+  private mede() {
+    const agora = performance.now();
+    const dt = (agora - this.ult.t) / 1000;
+    this.kbpsEnvio = ((this.bytesEnviados - this.ult.e) * 8) / 1000 / dt;
+    this.kbpsRecebe = ((this.bytesRecebidos - this.ult.r) * 8) / 1000 / dt;
+    this.ult = { e: this.bytesEnviados, r: this.bytesRecebidos, t: agora };
+  }
+
+  fecha() {
+    if (this.fechado) return;
+    this.fechado = true;
+    clearInterval(this.timer);
+    this.sinal.ouveRelay(this.par, null);
     this.aoFechar();
   }
 }

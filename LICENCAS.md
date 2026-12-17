@@ -8,3 +8,5 @@
 | TypeScript (só para gerar o site) | 7.x | Apache-2.0 | https://github.com/microsoft/TypeScript |
 
 Os textos completos das licenças estão nos próprios pacotes, em `node_modules/<pacote>/LICENSE`.
+
+- Wrangler (ferramenta de publicação do Worker, só em desenvolvimento): MIT OR Apache-2.0

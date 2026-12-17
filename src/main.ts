@@ -2,7 +2,12 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { carregaDados, type Dados } from './jogo/dados';
 import { Jogo } from './jogo/jogo';
-import { SinalMqtt } from './rede/sinal';
+import { SinalMqtt, SinalWorker, type Sinal } from './rede/sinal';
+import { obtemIce } from './rede/conexao';
+
+// Servidor de salas (Worker). Sem ele, a sinalização usa corretores MQTT públicos e não há relay.
+// ?salas=mqtt força o caminho antigo; ?relay=1 pula a conexão direta; ?turn=forcar só aceita TURN.
+const SALAS_URL: string = import.meta.env.VITE_SALAS_URL ?? '';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const ALFABETO = 'BCDFGHJKLMNPQRSTVWXZ23456789';
@@ -46,7 +51,8 @@ async function comeca(papel: 'anfitriao' | 'convidado', sala: string) {
   ($('entrar') as HTMLButtonElement).disabled = true;
   erro(papel === 'anfitriao' ? 'Abrindo a sala...' : 'Procurando a sala...');
   const meuId = papel === 'anfitriao' ? 'anfitriao' : 'c' + Math.random().toString(36).slice(2, 10);
-  const sinal = new SinalMqtt(meuId);
+  const usaWorker = !!SALAS_URL && params.get('salas') !== 'mqtt';
+  const sinal: Sinal = usaWorker ? new SinalWorker(meuId, SALAS_URL) : new SinalMqtt(meuId);
   const j = new Jogo(dados, papel, sala, nome, sinal, $('tela') as HTMLCanvasElement, {
     aviso,
     conectado: () => {
@@ -67,6 +73,8 @@ async function comeca(papel: 'anfitriao' | 'convidado', sala: string) {
     },
   });
   j.sim = redeSimulada();
+  j.forcarRelay = params.get('relay') === '1';
+  j.ice = await obtemIce(usaWorker ? SALAS_URL : '', params.get('turn') === 'forcar');
   jogo = j;
   try {
     if (papel === 'anfitriao') await j.comecaAnfitriao();
@@ -83,7 +91,7 @@ async function comeca(papel: 'anfitriao' | 'convidado', sala: string) {
 
 function extrasUrl() {
   const x = new URLSearchParams();
-  for (const k of ['atraso', 'variacao', 'perda', 'f3']) if (params.has(k)) x.set(k, params.get(k)!);
+  for (const k of ['atraso', 'variacao', 'perda', 'f3', 'salas']) if (params.has(k)) x.set(k, params.get(k)!);
   const s = x.toString();
   return s ? '&' + s : '';
 }
@@ -167,7 +175,7 @@ setInterval(() => {
     const l: string[] = [];
     l.push(`PAINEL DE REDE (F3)`);
     l.push(`papel      ${p.papel}`);
-    l.push(`sala       ${p.sala}   sinalização: ${p.sinal || '-'}`);
+    l.push(`sala       ${p.sala}   sinalização: ${p.sinal || '-'}   TURN: ${p.turn}`);
     l.push(`fps        ${p.fps.toFixed(0)}   física ${p.passoMs.toFixed(2)} ms/passo`);
     l.push(`objetos    ${p.objetosAcordados} se mexendo`);
     l.push(`estado     ${p.estadoHz}/s   interpolação ${p.interpMs} ms`);
