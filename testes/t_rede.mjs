@@ -20,14 +20,14 @@ try {
   await A.goto(URL0 + q);
   await A.espera('window.gincana && window.gincana.pronto');
   await A.g("criar('Ana')");
-  const sala = await A.espera('window.gincana.estado() && window.gincana.estado().painel.sala');
+  const sala = await A.espera('window.gincana.estado() && window.gincana.estado().conectado && window.gincana.estado().painel.sala');
   caso('anfitrião abriu sala', !!sala, { sala, sinal: (await A.g('estado()')).painel.sinal });
 
   await B.goto(URL0 + q + '&sala=' + sala);
   await B.espera('window.gincana && window.gincana.pronto');
   const t0 = Date.now();
   await B.g(`entrar('Beto', '${sala}')`);
-  await B.espera('window.gincana.estado()', 25000).catch(async () => { throw new Error('convidado não entrou: ' + (await B.g('erro()'))); });
+  await B.espera('window.gincana.estado() && window.gincana.estado().conectado', 30000).catch(async () => { throw new Error('convidado não entrou: ' + (await B.g('erro()'))); });
   const tConn = Date.now() - t0;
   await A.espera('window.gincana.estado().jogadores.length === 2', 10000);
   await B.espera('window.gincana.estado().jogadores.length === 2', 10000);
@@ -120,11 +120,12 @@ try {
   // 4. pontuação: coloca os 3 na marca (comando de teste do anfitrião)
   await A.g('colocar(0, -1.5, 0.9, 5.0)');
   await A.g('colocar(1, 1.5, 1.3, 5.0)');
-  await A.g('colocar(2, 0, 1.2, 5.8)');
-  await sleep(3500);
+  await A.g('colocar(2, 0, 1.15, 4.5)');
+  await A.espera('window.gincana.estado().fase === 1', 8000).catch(() => {});
+  await sleep(800);
   const fA = await A.g('estado()');
   const fB = await B.g('estado()');
-  caso('pontuação: 3 na marca encerra a prova nos dois', fA.fase === 1 && fA.palmas === 3 && fB.fase === 1 && fB.palmas === 3, { anfitriao: [fA.fase, fA.palmas], convidado: [fB.fase, fB.palmas], abajurQuebrado: fA.objetos[2].quebrado });
+  caso('pontuação: 3 na marca encerra a prova nos dois', fA.fase === 1 && fA.palmas === 3 && fB.fase === 1 && fB.palmas === 3, { anfitriao: [fA.fase, fA.palmas], convidado: [fB.fase, fB.palmas], abajurQuebrado: fA.objetos[2].quebrado, pos: fA.objetos.slice(0, 3).map((o) => o.p.map((v) => +v.toFixed(2))), jogadores: fA.jogadores });
 
   // 5. banda e painel
   await sleep(1500);

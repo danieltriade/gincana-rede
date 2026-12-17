@@ -1,18 +1,18 @@
 {
   "url": "http://127.0.0.1:8090/",
   "extra": "",
-  "quando": "2026-12-17T19:42:16.917Z",
+  "quando": "2026-12-17T19:52:38.455Z",
   "casos": [
     {
       "nome": "anfitrião abriu sala",
       "ok": true,
-      "sala": "9VR9",
-      "sinal": ""
+      "sala": "CSVW",
+      "sinal": "broker.hivemq.com"
     },
     {
       "nome": "convidado conectou e os dois se veem",
       "ok": true,
-      "ms": 150,
+      "ms": 6834,
       "tipoA": "direta (mesma rede)",
       "tipoB": "direta (mesma rede)",
       "slotB": 1
@@ -26,14 +26,14 @@
         -6.000011920928955
       ],
       "depois": [
-        -5.455493450164795,
-        0.30001917481422424,
-        -0.4505905210971832
+        -5.222428321838379,
+        0.29768106341362,
+        -0.454288125038147
       ],
       "noConvidado": [
-        -5.455078125,
-        0.30078125,
-        -0.451171875
+        -5.22265625,
+        0.296875,
+        -0.455078125
       ],
       "diferenca": 0.001
     },
@@ -48,87 +48,87 @@
       "ok": true,
       "amostras": [
         {
-          "maoObjB": 0.9,
-          "BxA": 0.06
+          "maoObjB": 0.84,
+          "BxA": 0.1
         },
         {
           "maoObjB": 0.98,
-          "BxA": 0.02
+          "BxA": 0.04
         },
         {
-          "maoObjB": 1.13,
-          "BxA": 0.02
-        },
-        {
-          "maoObjB": 0.99,
-          "BxA": 0.09
-        },
-        {
-          "maoObjB": 1.18,
-          "BxA": 0.27
-        },
-        {
-          "maoObjB": 1.39,
-          "BxA": 0.27
-        },
-        {
-          "maoObjB": 1.67,
-          "BxA": 0.27
-        },
-        {
-          "maoObjB": 1.11,
-          "BxA": 0.1
-        },
-        {
-          "maoObjB": 1.09,
-          "BxA": 0.29
-        },
-        {
-          "maoObjB": 1.05,
-          "BxA": 0.2
-        },
-        {
-          "maoObjB": 1.22,
-          "BxA": 0.3
+          "maoObjB": 1,
+          "BxA": 0
         },
         {
           "maoObjB": 1.16,
-          "BxA": 0.1
+          "BxA": 0.27
+        },
+        {
+          "maoObjB": 1.1,
+          "BxA": 0.18
+        },
+        {
+          "maoObjB": 1.02,
+          "BxA": 0.28
+        },
+        {
+          "maoObjB": 1.19,
+          "BxA": 0.19
+        },
+        {
+          "maoObjB": 1.14,
+          "BxA": 0.19
+        },
+        {
+          "maoObjB": 1.38,
+          "BxA": 0.29
+        },
+        {
+          "maoObjB": 1.01,
+          "BxA": 0.14
+        },
+        {
+          "maoObjB": 1.16,
+          "BxA": 0.14
+        },
+        {
+          "maoObjB": 1.14,
+          "BxA": 0.13
         }
       ],
-      "final": 0.01
+      "final": 0.005
     },
     {
       "nome": "soltou: volta para o anfitrião",
       "ok": true,
       "quebrado": false,
       "p": [
-        -3.926017999649048,
-        0.8074600100517273,
-        -6.707736968994141
+        -3.951955795288086,
+        0.8026992082595825,
+        -6.7077412605285645
       ]
     },
     {
       "nome": "um sozinho só levanta uma ponta do sofá",
       "ok": true,
       "yCentro": 0.81,
-      "yPontaOposta": 0.05,
+      "yPontaOposta": 0.04,
       "dono": 1
     },
     {
       "nome": "os dois juntos levantam o sofá (anfitrião simula)",
       "ok": true,
       "y0": 0.3999169170856476,
-      "yAnfitriao": 0.8583106398582458,
+      "yAnfitriao": 0.8586044907569885,
       "yConvidado": 0.859375,
       "dono": 0
     },
     {
       "nome": "carregam o sofá juntos andando",
       "ok": true,
-      "z0": -3.844139575958252,
-      "z1": -0.6110382080078125,
-      "y": 0.8735485076904297
+      "z0": -3.8418984413146973,
+      "z1": -0.5910901427268982,
+      "y": 0.8697406649589539
     },
     {
       "nome": "pontuação: 3 na marca encerra a prova nos dois",
@@ -141,7 +141,46 @@
         1,
         3
       ],
-      "abajurQuebrado": false
+      "abajurQuebrado": false,
+      "pos": [
+        [
+          -1.5,
+          0.7,
+          5
+        ],
+        [
+          1.5,
+          1.2,
+          5
+        ],
+        [
+          0,
+          1.1,
+          4.5
+        ]
+      ],
+      "jogadores": [
+        {
+          "slot": 0,
+          "nome": "Ana",
+          "p": [
+            -1.7996125221252441,
+            0.8193266987800598,
+            -0.5201027393341064
+          ],
+          "segurando": false
+        },
+        {
+          "slot": 1,
+          "nome": "Beto",
+          "p": [
+            -4.599609375,
+            0.8203125,
+            -0.51953125
+          ],
+          "segurando": false
+        }
+      ]
     },
     {
       "nome": "banda abaixo de 150 kbit/s por jogador",
@@ -151,8 +190,8 @@
       "ping": 1,
       "perdaChegandoNoConvidado": 0,
       "fpsA": 9,
-      "fpsB": 9,
-      "fisicaMsA": 0.11
+      "fpsB": 10,
+      "fisicaMsA": 0.13
     },
     {
       "nome": "anfitrião saiu: convidado volta ao menu com aviso",
@@ -166,7 +205,7 @@
       "B": []
     }
   ],
-  "f3_anfitriao": "PAINEL DE REDE (F3)\npapel      anfitrião (física aqui)\nsala       9VR9   sinalização: broker.hivemq.com\nfps        9   física 0.11 ms/passo\nobjetos    0 se mexendo\nestado     20/s   interpolação 100 ms\n\nBeto\n  conexão  direta (mesma rede)\n  ping     1 ms\n  banda    envia 19.2 / recebe 7.1 kbit/s\n  perda    0.0% (chegando)",
-  "f3_convidado": "PAINEL DE REDE (F3)\npapel      convidado (jogador 2)\nsala       9VR9   sinalização: broker.hivemq.com\nfps        9   física 0.13 ms/passo\nobjetos    5 se mexendo\nestado     20/s   interpolação 100 ms\n\nAna\n  conexão  direta (mesma rede)\n  ping     1 ms\n  banda    envia 7.1 / recebe 19.2 kbit/s\n  perda    0.0% (chegando)",
-  "bytesCarregados": 4931869
+  "f3_anfitriao": "PAINEL DE REDE (F3)\npapel      anfitrião (física aqui)\nsala       CSVW   sinalização: broker.hivemq.com\nfps        9   física 0.15 ms/passo\nobjetos    0 se mexendo\nestado     20/s   interpolação 100 ms\n\nBeto\n  conexão  direta (mesma rede)\n  ping     1 ms\n  banda    envia 19.2 / recebe 7.1 kbit/s\n  perda    0.0% (chegando)",
+  "f3_convidado": "PAINEL DE REDE (F3)\npapel      convidado (jogador 2)\nsala       CSVW   sinalização: broker.hivemq.com\nfps        10   física 0.17 ms/passo\nobjetos    5 se mexendo\nestado     20/s   interpolação 100 ms\n\nAna\n  conexão  direta (mesma rede)\n  ping     1 ms\n  banda    envia 7.1 / recebe 19.2 kbit/s\n  perda    0.0% (chegando)",
+  "bytesCarregados": 4931953
 }

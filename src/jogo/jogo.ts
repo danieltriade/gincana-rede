@@ -830,6 +830,7 @@ export class Jogo {
   estadoTeste() {
     return {
       papel: this.papel,
+      conectado: this.papel === 'anfitriao' ? this.sinal.nome !== '' : !!this.conAnfitriao?.pronta,
       slot: this.meuSlot,
       eu: this.eu.pos,
       pegando: this.pegando === NADA ? null : this.pegando,
