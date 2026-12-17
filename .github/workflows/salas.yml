@@ -1,0 +1,55 @@
+name: salas
+# Publica o servidor de salas (Cloudflare Worker + Durable Object).
+# Rodar à mão em Actions > salas > Run workflow. Precisa dos GitHub Secrets
+# CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. As chaves de TURN são opcionais
+# (CF_TURN_KEY_ID e CF_TURN_KEY_TOKEN, ou METERED_APP e METERED_API_KEY) e vão
+# direto para os segredos do Worker, nunca para o código.
+on:
+  workflow_dispatch:
+    inputs:
+      turn:
+        description: 'Retransmissor TURN: nenhum, cloudflare ou metered'
+        required: true
+        default: nenhum
+        type: choice
+        options: [nenhum, cloudflare, metered]
+permissions:
+  contents: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Trava de credenciais
+        run: node ../ferramentas/trava-credenciais.mjs src wrangler.toml
+      - name: Tipos
+        run: npx tsc -p .
+      - name: Publicar o Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURN: ${{ inputs.turn }}
+        run: |
+          case "$TURN" in nenhum|cloudflare|metered) ;; *) echo "provedor inválido"; exit 1;; esac
+          npx wrangler deploy --var "TURN_PROVEDOR:$TURN"
+      - name: Segredos de TURN no Worker
+        if: inputs.turn != 'nenhum'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TURN_KEY_ID: ${{ secrets.CF_TURN_KEY_ID }}
+          CF_TURN_KEY_TOKEN: ${{ secrets.CF_TURN_KEY_TOKEN }}
+          METERED_APP: ${{ secrets.METERED_APP }}
+          METERED_API_KEY: ${{ secrets.METERED_API_KEY }}
+        run: |
+          for n in CF_TURN_KEY_ID CF_TURN_KEY_TOKEN METERED_APP METERED_API_KEY; do
+            v="${!n}"
+            if [ -n "$v" ]; then printf '%s' "$v" | npx wrangler secret put "$n"; fi
+          done

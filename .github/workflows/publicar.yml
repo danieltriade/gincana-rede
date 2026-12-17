@@ -29,8 +29,11 @@ jobs:
       - name: Teste da trava de credenciais
         run: node ferramentas/teste-trava.mjs
       - name: Trava de credenciais (fonte)
-        run: node ferramentas/trava-credenciais.mjs src public index.html ferramentas testes .github README.md
+        run: node ferramentas/trava-credenciais.mjs src public index.html ferramentas testes worker/src worker/wrangler.toml .github README.md
       - name: Tipos e build
+        # endereço público do servidor de salas (não é segredo). Vazio = sinalização por MQTT público.
+        env:
+          VITE_SALAS_URL: ${{ vars.SALAS_URL }}
         run: npm run build
       - name: Trava de credenciais (site publicado)
         run: node ferramentas/trava-credenciais.mjs dist
