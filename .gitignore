@@ -1,0 +1,5 @@
+node_modules/
+dist/
+testes/prints/
+*.log
+.env*

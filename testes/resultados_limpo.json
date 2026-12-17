@@ -1,0 +1,172 @@
+{
+  "url": "http://127.0.0.1:8090/",
+  "extra": "",
+  "quando": "2026-12-17T19:42:16.917Z",
+  "casos": [
+    {
+      "nome": "anfitrião abriu sala",
+      "ok": true,
+      "sala": "9VR9",
+      "sinal": ""
+    },
+    {
+      "nome": "convidado conectou e os dois se veem",
+      "ok": true,
+      "ms": 150,
+      "tipoA": "direta (mesma rede)",
+      "tipoB": "direta (mesma rede)",
+      "slotB": 1
+    },
+    {
+      "nome": "convidado empurra a caixa (anfitrião vê)",
+      "ok": true,
+      "antes": [
+        -5.500000476837158,
+        0.29993119835853577,
+        -6.000011920928955
+      ],
+      "depois": [
+        -5.455493450164795,
+        0.30001917481422424,
+        -0.4505905210971832
+      ],
+      "noConvidado": [
+        -5.455078125,
+        0.30078125,
+        -0.451171875
+      ],
+      "diferenca": 0.001
+    },
+    {
+      "nome": "segurando sozinho vira dono do objeto",
+      "ok": true,
+      "donoNoConvidado": 2,
+      "donoNoAnfitriao": 1
+    },
+    {
+      "nome": "abajur segue o convidado e o anfitrião acompanha",
+      "ok": true,
+      "amostras": [
+        {
+          "maoObjB": 0.9,
+          "BxA": 0.06
+        },
+        {
+          "maoObjB": 0.98,
+          "BxA": 0.02
+        },
+        {
+          "maoObjB": 1.13,
+          "BxA": 0.02
+        },
+        {
+          "maoObjB": 0.99,
+          "BxA": 0.09
+        },
+        {
+          "maoObjB": 1.18,
+          "BxA": 0.27
+        },
+        {
+          "maoObjB": 1.39,
+          "BxA": 0.27
+        },
+        {
+          "maoObjB": 1.67,
+          "BxA": 0.27
+        },
+        {
+          "maoObjB": 1.11,
+          "BxA": 0.1
+        },
+        {
+          "maoObjB": 1.09,
+          "BxA": 0.29
+        },
+        {
+          "maoObjB": 1.05,
+          "BxA": 0.2
+        },
+        {
+          "maoObjB": 1.22,
+          "BxA": 0.3
+        },
+        {
+          "maoObjB": 1.16,
+          "BxA": 0.1
+        }
+      ],
+      "final": 0.01
+    },
+    {
+      "nome": "soltou: volta para o anfitrião",
+      "ok": true,
+      "quebrado": false,
+      "p": [
+        -3.926017999649048,
+        0.8074600100517273,
+        -6.707736968994141
+      ]
+    },
+    {
+      "nome": "um sozinho só levanta uma ponta do sofá",
+      "ok": true,
+      "yCentro": 0.81,
+      "yPontaOposta": 0.05,
+      "dono": 1
+    },
+    {
+      "nome": "os dois juntos levantam o sofá (anfitrião simula)",
+      "ok": true,
+      "y0": 0.3999169170856476,
+      "yAnfitriao": 0.8583106398582458,
+      "yConvidado": 0.859375,
+      "dono": 0
+    },
+    {
+      "nome": "carregam o sofá juntos andando",
+      "ok": true,
+      "z0": -3.844139575958252,
+      "z1": -0.6110382080078125,
+      "y": 0.8735485076904297
+    },
+    {
+      "nome": "pontuação: 3 na marca encerra a prova nos dois",
+      "ok": true,
+      "anfitriao": [
+        1,
+        3
+      ],
+      "convidado": [
+        1,
+        3
+      ],
+      "abajurQuebrado": false
+    },
+    {
+      "nome": "banda abaixo de 150 kbit/s por jogador",
+      "ok": true,
+      "anfitriaoEnvia": 19.2,
+      "convidadoEnvia": 7.1,
+      "ping": 1,
+      "perdaChegandoNoConvidado": 0,
+      "fpsA": 9,
+      "fpsB": 9,
+      "fisicaMsA": 0.11
+    },
+    {
+      "nome": "anfitrião saiu: convidado volta ao menu com aviso",
+      "ok": true,
+      "msg": "A conexão com o anfitrião caiu ou ele saiu da sala."
+    },
+    {
+      "nome": "sem erros de console",
+      "ok": true,
+      "A": [],
+      "B": []
+    }
+  ],
+  "f3_anfitriao": "PAINEL DE REDE (F3)\npapel      anfitrião (física aqui)\nsala       9VR9   sinalização: broker.hivemq.com\nfps        9   física 0.11 ms/passo\nobjetos    0 se mexendo\nestado     20/s   interpolação 100 ms\n\nBeto\n  conexão  direta (mesma rede)\n  ping     1 ms\n  banda    envia 19.2 / recebe 7.1 kbit/s\n  perda    0.0% (chegando)",
+  "f3_convidado": "PAINEL DE REDE (F3)\npapel      convidado (jogador 2)\nsala       9VR9   sinalização: broker.hivemq.com\nfps        9   física 0.13 ms/passo\nobjetos    5 se mexendo\nestado     20/s   interpolação 100 ms\n\nAna\n  conexão  direta (mesma rede)\n  ping     1 ms\n  banda    envia 7.1 / recebe 19.2 kbit/s\n  perda    0.0% (chegando)",
+  "bytesCarregados": 4931869
+}

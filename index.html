@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Gincana - protótipo de rede (Mudança no Palco)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #20232a; color: #eee; font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas#tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .painel { position: fixed; background: rgba(15,17,22,0.88); border: 1px solid #3a3f4a; border-radius: 8px; padding: 18px 22px; }
+  #menu { left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(440px, 90vw); }
+  #menu h1 { font-size: 20px; margin: 0 0 4px; }
+  #menu p { color: #b8bdc7; margin: 4px 0 14px; }
+  #menu label { display: block; margin: 10px 0 4px; color: #b8bdc7; }
+  #menu input { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 16px; background: #111318; color: #fff; border: 1px solid #4a505c; border-radius: 6px; }
+  button { padding: 9px 14px; font-size: 15px; border-radius: 6px; border: 1px solid #5a6170; background: #2f3542; color: #fff; cursor: pointer; }
+  button.prim { background: #f2c230; color: #1a1a1a; border-color: #f2c230; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .linha { display: flex; gap: 8px; margin-top: 12px; }
+  .linha > * { flex: 1; }
+  #erro { color: #ff8a80; margin-top: 10px; min-height: 1em; white-space: pre-wrap; }
+  #hud { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 1px 3px #000; }
+  #hud .relogio { font-size: 30px; font-weight: 700; }
+  #hud .palmas { font-size: 16px; color: #f2c230; }
+  #sala { position: fixed; top: 10px; left: 10px; padding: 8px 12px; }
+  #sala b { font-size: 20px; letter-spacing: 2px; color: #f2c230; }
+  #ajuda { position: fixed; bottom: 10px; left: 10px; padding: 8px 12px; color: #c8ccd4; font-size: 13px; }
+  #f3 { position: fixed; top: 10px; right: 10px; font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre; padding: 10px 12px; min-width: 300px; }
+  #avisos { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; }
+  #avisos div { background: rgba(0,0,0,.65); padding: 6px 14px; border-radius: 6px; margin-top: 6px; font-size: 17px; }
+  #mira { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; opacity: .8; pointer-events: none; }
+  #carga { position: fixed; left: 50%; top: calc(50% + 14px); width: 60px; height: 5px; margin-left: -30px; background: #333; display: none; }
+  #carga i { display: block; height: 100%; width: 0; background: #f2c230; }
+  #clique { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); padding: 8px 14px; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="menu" class="painel">
+  <h1>Gincana de auditório</h1>
+  <p>Protótipo de rede: <b>Mudança no Palco</b>. Levem o sofá, a geladeira e o abajur pela porta estreita até a marca amarela no palco. Visual provisório (caixas cinza).</p>
+  <label for="nome">Seu nome</label>
+  <input id="nome" maxlength="16" autocomplete="off" />
+  <div class="linha"><button id="criar" class="prim">Criar sala</button></div>
+  <label for="codigo">Ou entre com o código da sala</label>
+  <div class="linha"><input id="codigo" maxlength="4" autocomplete="off" style="text-transform:uppercase" /><button id="entrar">Entrar</button></div>
+  <div id="erro"></div>
+</div>
+<div id="sala" class="painel oculto">Sala <b id="codigoSala"></b> <button id="copiar">Copiar link</button></div>
+<div id="hud" class="oculto"><div class="relogio" id="relogio"></div><div class="palmas" id="palmas"></div></div>
+<div id="avisos"></div>
+<div id="mira" class="oculto"></div>
+<div id="carga"><i></i></div>
+<div id="clique" class="painel oculto">Clique na tela para jogar (Esc solta o mouse)</div>
+<div id="ajuda" class="painel oculto">WASD andar · Shift correr · Espaço pular · Mouse olhar<br>Segurar botão esquerdo: agarrar · Direito (segurando algo): arremessar<br>Olhe para cima ou para baixo para subir ou baixar a mão · R reiniciar prova · F3 painel de rede</div>
+<div id="f3" class="painel oculto"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

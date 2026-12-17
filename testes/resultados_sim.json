@@ -1,0 +1,172 @@
+{
+  "url": "http://127.0.0.1:8090/",
+  "extra": "atraso=75&variacao=20&perda=5",
+  "quando": "2026-12-17T19:40:26.052Z",
+  "casos": [
+    {
+      "nome": "anfitrião abriu sala",
+      "ok": true,
+      "sala": "M8XH",
+      "sinal": ""
+    },
+    {
+      "nome": "convidado conectou e os dois se veem",
+      "ok": true,
+      "ms": 201,
+      "tipoA": "direta (mesma rede)",
+      "tipoB": "direta (mesma rede)",
+      "slotB": 1
+    },
+    {
+      "nome": "convidado empurra a caixa (anfitrião vê)",
+      "ok": true,
+      "antes": [
+        -5.500000476837158,
+        0.29993119835853577,
+        -6.000011920928955
+      ],
+      "depois": [
+        -5.406045436859131,
+        0.3014150559902191,
+        -0.44132494926452637
+      ],
+      "noConvidado": [
+        -5.40625,
+        0.30078125,
+        -0.44140625
+      ],
+      "diferenca": 0.001
+    },
+    {
+      "nome": "segurando sozinho vira dono do objeto",
+      "ok": true,
+      "donoNoConvidado": 2,
+      "donoNoAnfitriao": 1
+    },
+    {
+      "nome": "abajur segue o convidado e o anfitrião acompanha",
+      "ok": true,
+      "amostras": [
+        {
+          "maoObjB": 0.84,
+          "BxA": 0.08
+        },
+        {
+          "maoObjB": 0.95,
+          "BxA": 0.15
+        },
+        {
+          "maoObjB": 1.07,
+          "BxA": 0.03
+        },
+        {
+          "maoObjB": 1.11,
+          "BxA": 0.27
+        },
+        {
+          "maoObjB": 1.05,
+          "BxA": 0.46
+        },
+        {
+          "maoObjB": 1.04,
+          "BxA": 0.33
+        },
+        {
+          "maoObjB": 1.21,
+          "BxA": 0.33
+        },
+        {
+          "maoObjB": 1.02,
+          "BxA": 0.67
+        },
+        {
+          "maoObjB": 1.15,
+          "BxA": 0.19
+        },
+        {
+          "maoObjB": 1.11,
+          "BxA": 0.04
+        },
+        {
+          "maoObjB": 1.11,
+          "BxA": 0.35
+        },
+        {
+          "maoObjB": 1.1,
+          "BxA": 0.37
+        }
+      ],
+      "final": 0.01
+    },
+    {
+      "nome": "soltou: volta para o anfitrião",
+      "ok": true,
+      "quebrado": false,
+      "p": [
+        -3.843100070953369,
+        0.8202215433120728,
+        -6.706629753112793
+      ]
+    },
+    {
+      "nome": "um sozinho só levanta uma ponta do sofá",
+      "ok": true,
+      "yCentro": 0.78,
+      "yPontaOposta": 0.04,
+      "dono": 1
+    },
+    {
+      "nome": "os dois juntos levantam o sofá (anfitrião simula)",
+      "ok": true,
+      "y0": 0.3999169170856476,
+      "yAnfitriao": 0.8662078380584717,
+      "yConvidado": 0.865234375,
+      "dono": 0
+    },
+    {
+      "nome": "carregam o sofá juntos andando",
+      "ok": true,
+      "z0": -3.8591532707214355,
+      "z1": -0.5917035937309265,
+      "y": 0.8706865906715393
+    },
+    {
+      "nome": "pontuação: 3 na marca encerra a prova nos dois",
+      "ok": true,
+      "anfitriao": [
+        1,
+        3
+      ],
+      "convidado": [
+        1,
+        3
+      ],
+      "abajurQuebrado": false
+    },
+    {
+      "nome": "banda abaixo de 150 kbit/s por jogador",
+      "ok": true,
+      "anfitriaoEnvia": 18.2,
+      "convidadoEnvia": 6.4,
+      "ping": 183,
+      "perdaChegandoNoConvidado": 5,
+      "fpsA": 10,
+      "fpsB": 9,
+      "fisicaMsA": 0.11
+    },
+    {
+      "nome": "anfitrião saiu: convidado volta ao menu com aviso",
+      "ok": true,
+      "msg": "A conexão com o anfitrião caiu ou ele saiu da sala."
+    },
+    {
+      "nome": "sem erros de console",
+      "ok": true,
+      "A": [],
+      "B": []
+    }
+  ],
+  "f3_anfitriao": "PAINEL DE REDE (F3)\npapel      anfitrião (física aqui)\nsala       M8XH   sinalização: broker.hivemq.com\nfps        10   física 0.11 ms/passo\nobjetos    0 se mexendo\nestado     20/s   interpolação 100 ms\nSIMULADO   +75±20 ms, 5% perda (saída)\n\nBeto\n  conexão  direta (mesma rede)\n  ping     162 ms\n  banda    envia 18.2 / recebe 6.6 kbit/s\n  perda    0.0% (chegando)",
+  "f3_convidado": "PAINEL DE REDE (F3)\npapel      convidado (jogador 2)\nsala       M8XH   sinalização: broker.hivemq.com\nfps        9   física 0.11 ms/passo\nobjetos    5 se mexendo\nestado     20/s   interpolação 100 ms\nSIMULADO   +75±20 ms, 5% perda (saída)\n\nAna\n  conexão  direta (mesma rede)\n  ping     189 ms\n  banda    envia 6.4 / recebe 18.2 kbit/s\n  perda    5.0% (chegando)",
+  "bytesCarregados": 4931531
+}

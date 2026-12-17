@@ -1,0 +1,110 @@
+{
+  "versao": "mudanca-v0.1",
+  "nota": "Valores de design da prova Mudança no Palco (protótipo de rede). Medidas em metros, massa em kg, tempo em segundos. Valores [PLACEHOLDER]: ajustar no teste.",
+  "prova": {
+    "relogio_s": 180,
+    "marca": { "centro": [0, 0.3, 5.0], "meio": [3.0, 0.5, 1.4] },
+    "parado_para_contar_s": 1.0,
+    "palmas": ["sofa", "geladeira", "abajur"]
+  },
+  "jogador": {
+    "raio": 0.35,
+    "meia_altura": 0.45,
+    "velocidade": 4.0,
+    "velocidade_correndo": 6.5,
+    "aceleracao": 18.0,
+    "freio": 10.0,
+    "pulo": 4.2,
+    "gravidade": 18.0,
+    "spawn": [[-1.5, 1.2, -5.0], [1.5, 1.2, -5.0], [-1.5, 1.2, -6.5], [1.5, 1.2, -6.5]]
+  },
+  "pegar": {
+    "alcance": 2.6,
+    "mao_frente": 0.9,
+    "mao_altura": 1.05,
+    "mola": 900.0,
+    "amortecimento": 90.0,
+    "forca_max": 700.0,
+    "estica_max": 2.3,
+    "nota": "forca_max por mão. Sofá e geladeira pesam mais do que uma mão levanta: arrastam com um, sobem com dois."
+  },
+  "arremesso": { "impulso_max": 9.0, "carga_s": 0.8 },
+  "rede": {
+    "estado_hz": 20,
+    "entrada_hz": 30,
+    "interpolacao_ms": 100,
+    "segura_dono_sozinho": true,
+    "reenvio_completo_s": 1.0
+  },
+  "cenario": {
+    "chao": [20, 16],
+    "parede_altura": 3.0,
+    "parede_meio_z": 0.0,
+    "porta_largura": 1.15,
+    "porta_altura": 2.1,
+    "palco": { "centro": [0, 0.15, 5.2], "meio": [4.5, 0.15, 1.9] },
+    "rampa": { "centro": [0, 0.15, 2.65], "comprimento": 1.4, "largura": 3.0 }
+  },
+  "objetos": [
+    {
+      "id": "sofa",
+      "nome": "Sofá",
+      "massa": 110,
+      "atrito": 0.8,
+      "cor": "#8a6f5a",
+      "spawn": [-3.2, 0.6, -3.8],
+      "giro_y": 0,
+      "partes": [
+        { "meio": [1.0, 0.22, 0.43], "pos": [0, -0.18, 0] },
+        { "meio": [1.0, 0.25, 0.1], "pos": [0, 0.29, -0.33] },
+        { "meio": [0.1, 0.13, 0.43], "pos": [-0.9, 0.17, 0] },
+        { "meio": [0.1, 0.13, 0.43], "pos": [0.9, 0.17, 0] }
+      ]
+    },
+    {
+      "id": "geladeira",
+      "nome": "Geladeira",
+      "massa": 140,
+      "atrito": 0.6,
+      "cor": "#c9cfd4",
+      "spawn": [3.4, 0.95, -4.4],
+      "giro_y": 0,
+      "partes": [{ "meio": [0.37, 0.9, 0.34], "pos": [0, 0, 0] }]
+    },
+    {
+      "id": "abajur",
+      "nome": "Abajur",
+      "massa": 4,
+      "atrito": 0.7,
+      "cor": "#e8c35a",
+      "spawn": [0.0, 0.85, -6.8],
+      "giro_y": 0,
+      "fragil": { "impacto_ms": 4.0 },
+      "partes": [
+        { "meio": [0.18, 0.04, 0.18], "pos": [0, -0.76, 0] },
+        { "meio": [0.03, 0.55, 0.03], "pos": [0, -0.17, 0] },
+        { "meio": [0.22, 0.17, 0.22], "pos": [0, 0.55, 0] }
+      ]
+    },
+    {
+      "id": "caixa1",
+      "nome": "Caixa",
+      "massa": 12,
+      "atrito": 0.7,
+      "cor": "#b08850",
+      "spawn": [-5.5, 0.3, -6.0],
+      "giro_y": 0.3,
+      "partes": [{ "meio": [0.3, 0.3, 0.3], "pos": [0, 0, 0] }]
+    },
+    {
+      "id": "caixa2",
+      "nome": "Caixa",
+      "massa": 12,
+      "atrito": 0.7,
+      "cor": "#a07a48",
+      "spawn": [5.5, 0.3, -6.2],
+      "giro_y": -0.4,
+      "partes": [{ "meio": [0.3, 0.3, 0.3], "pos": [0, 0, 0] }]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "gincana-rede",
+  "version": "0.1.0",
+  "description": "Protótipo de rede da Gincana de auditório (Mudança no Palco)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "checa": "tsc -p .",
+    "trava": "node ferramentas/trava-credenciais.mjs dist src public"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "type": "module"
+}
